@@ -13,23 +13,20 @@ function img(src) {
 const ok = i => i.complete && i.naturalWidth > 0;
 let D;
 
-function pose(id, kind) {
-  const p = D.poses[id];
-  return img(`pose/${id}/${p[kind] ? kind : "idle1"}.png`);
-}
 function walkPose(id, t) {
   return D.poses[id].walk1 ? "walk" + (Math.floor(t * 8) % 4 + 1) : Math.floor(t * 6) % 2 ? "idle2" : "idle1";
 }
-// Digimon con i piedi in (x, y); box = larghezza della posa a riposo
+// Digimon con i piedi in (x, y); box = larghezza della posa a riposo. Tutte le pose stanno in un solo foglio
 function drawMon(c, id, kind, x, y, box, flip, lift = 0) {
-  const k = box / D.poses[id].idle1[0];
-  for (const [im, up] of [[D.poses[id].shadow ? pose(id, "shadow") : null, 0], [pose(id, kind), lift]]) {
-    if (!im || !ok(im)) continue;
-    const w = im.naturalWidth * k, h = im.naturalHeight * k;
+  const p = D.poses[id], im = img(`pose/${id}.png`), k = box / p.idle1[1];
+  if (!ok(im)) return;
+  for (const [part, up] of [[p.shadow, 0], [p[kind] || p.idle1, lift]]) {
+    if (!part) continue;
+    const [sx, sw, sh] = part, w = sw * k, h = sh * k;
     c.save();
     c.translate(Math.round(x), Math.round(y - up));
     if (flip) c.scale(-1, 1);
-    c.drawImage(im, -w / 2, -h, w, h);
+    c.drawImage(im, sx, 0, sw, sh, -w / 2, -h, w, h);
     c.restore();
   }
 }
@@ -147,12 +144,12 @@ const World = {
     const g = img(dir + "ground.png");
     if (ok(g)) c.drawImage(g, -cx, -cy, map.w * 16 * z, map.h * 16 * z);
     const list = map.props.map(p => ({ y: p[2], p })).concat(this.mons.map(m => ({ y: m.y + 4, m }))).sort((a, b) => a.y - b.y);
+    const im = img(dir + "props.png");
     for (const o of list) {
       if (o.p) {
-        const im = img(dir + map.tex[o.p[0]] + ".png");
         if (!ok(im)) continue;
-        const w = im.naturalWidth * z, h = im.naturalHeight * z, x = Math.round(o.p[1] * z - w / 2 - cx), y = Math.round(o.p[2] * z - h - cy);
-        if (x < this.W && y < this.H && x + w > 0 && y + h > 0) c.drawImage(im, x, y, w, h);
+        const [sx, sw, sh] = map.tex[o.p[0]], w = sw * z, h = sh * z, x = Math.round(o.p[1] * z - w / 2 - cx), y = Math.round(o.p[2] * z - h - cy);
+        if (x < this.W && y < this.H && x + w > 0 && y + h > 0) c.drawImage(im, sx, 0, sw, sh, x, y, w, h);
       } else this.mon(o.m, t);
     }
     for (const m of this.mons) if (m.et > 0) this.bubble(m);
@@ -193,7 +190,7 @@ const Raise = {
       const b = document.createElement("button");
       const baby = D.mons[l[1]].n;
       b.setAttribute("aria-label", baby + " egg"); b.title = baby;
-      b.innerHTML = `<img src="assets/pose/${l[0]}/idle1.png" alt="">`;
+      b.innerHTML = `<img src="assets/egg/${l[0]}.png" alt="">`;
       b.onclick = () => this.egg(i);
       $("#egglist").append(b);
     });
@@ -252,7 +249,7 @@ const Raise = {
     if (this.act === "happy" && age < 1) kind = "happy";
     if (dark) kind = "sleep";
     if (this.act === "warm" && age < .6) x += Math.sin(age * 40) * 5;
-    const box = D.poses[id].idle1[0] * (this.step && D.poses[id].idle1[0] > 80 ? 1.5 : 2);
+    const box = D.poses[id].idle1[1] * (this.step && D.poses[id].idle1[1] > 80 ? 1.5 : 2);
     const shine = this.flash > now;
     c.filter = shine ? `brightness(${1 + (1.2 - (this.flash - now)) * 6})` : "none";
     drawMon(c, id, kind, x, floor, box, false, hop);
