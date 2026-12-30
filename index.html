@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artorikus V-Pet: raise a Digimon on your phone or in your browser</title>
+<meta name="description" content="A free fan-made virtual pet. Hatch an egg, raise your Digimon, and take it to a park full of other players. Android and browser.">
+<meta name="theme-color" content="#0a1420">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Artorikus V-Pet">
+<meta property="og:description" content="Raise a Digimon on your phone or in your browser. Free and fan-made.">
+<meta property="og:url" content="https://artorikus.github.io/artorikus-vpet/">
+<meta property="og:image" content="https://artorikus.github.io/artorikus-vpet/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/ui/icon.png">
+<link rel="preload" href="assets/font/Orbitron.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#raise">Skip to content</a>
+
+<header class="top">
+  <a class="brand" href="#world"><img src="assets/ui/icon.png" alt="" width="36" height="36">Artorikus V-Pet</a>
+  <nav aria-label="Main">
+    <a href="#raise">Try it</a>
+    <a href="#play">Gameplay</a>
+    <a href="#chart">Digimon</a>
+    <a href="#download">Download</a>
+    <a href="https://discord.gg/Cw5StNweRr">Discord</a>
+  </nav>
+</header>
+
+<section class="world" id="world" aria-label="DigiPark">
+  <canvas id="map" tabindex="0" role="img" aria-label="A map from the game with Digimon walking around. Click the ground, or use the arrow keys, to walk."></canvas>
+  <div class="hud intro">
+    <h1>Raise a Digimon.<br>Take it everywhere.</h1>
+    <p>A free V-Pet for Android and for your browser. Hatch an egg, look after it, and see what it turns into.</p>
+    <div class="cta">
+      <a class="btn main" href="https://artorikus-vpet.artorikus.workers.dev/">Play in browser</a>
+      <a class="btn" href="#download">Get the Android app</a>
+    </div>
+  </div>
+  <div class="places" role="group" aria-label="Choose a place">
+    <button data-zone="park" aria-pressed="true">DigiPark</button>
+    <button data-zone="coast" aria-pressed="false">Coral Coast</button>
+    <button data-zone="volcano" aria-pressed="false">Ember Volcano</button>
+    <button data-zone="frost" aria-pressed="false">Eternal Glacier</button>
+    <button data-zone="dunes" aria-pressed="false">Ruin Dunes</button>
+  </div>
+  <p class="hint" id="hint">Tap the ground to walk</p>
+</section>
+
+<main>
+<section class="raise" id="raise">
+  <div class="words">
+    <h2>Pick an egg</h2>
+    <p>Five of the <span id="eggs">26</span> eggs in the game. Take care of yours a few times and it evolves.</p>
+    <div class="eggs" id="egglist" role="group" aria-label="Eggs"></div>
+    <p class="small" id="raise-note">Here it takes a minute. In the game it takes days, and the way you treat your Digimon decides what it becomes. Neglect it and you may end up with a Numemon.</p>
+  </div>
+  <div class="hud device">
+    <div class="name"><strong id="pet-name">Digitama</strong><span id="pet-stage">Egg</span></div>
+    <canvas id="lcd" width="320" height="220" role="img" aria-label="Your Digimon"></canvas>
+    <div class="bar" aria-hidden="true"><i id="grow"></i></div>
+    <p class="say" id="say" role="status">Tap Warm to hatch it.</p>
+    <div class="acts" id="acts">
+      <button class="btn" data-act="eat"><img src="assets/ui/hud_food.png" alt="" width="36" height="36"><span>Feed</span></button>
+      <button class="btn" data-act="happy"><img src="assets/ui/hud_train.png" alt="" width="36" height="36"><span>Train</span></button>
+      <button class="btn" data-act="sleep"><img src="assets/ui/hud_light.png" alt="" width="36" height="36"><span>Light</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="play" id="play">
+  <h2>What you do with it</h2>
+  <div class="clips">
+    <figure><video src="media/train.mp4" poster="media/train.webp" muted loop playsinline preload="none" width="360" height="640"></video>
+      <figcaption><h3>Train</h3><p>Four short minigames. This one is Jump.</p></figcaption></figure>
+    <figure><video src="media/battle.mp4" poster="media/battle.webp" muted loop playsinline preload="none" width="360" height="640"></video>
+      <figcaption><h3>Fight</h3><p>Eight areas, three waves each, then a boss.</p></figcaption></figure>
+    <figure><video src="media/evo.mp4" poster="media/evo.webp" muted loop playsinline preload="none" width="360" height="640"></video>
+      <figcaption><h3>Evolve</h3><p>The tree shows what each form asks of you.</p></figcaption></figure>
+    <figure><video src="media/park.mp4" poster="media/park.webp" muted loop playsinline preload="none" width="360" height="640"></video>
+      <figcaption><h3>Meet people</h3><p>Walk, chat and send emotes in the DigiPark, or battle your friends.</p></figcaption></figure>
+  </div>
+</section>
+
+<section class="chart" id="chart">
+  <div class="chart-head">
+    <h2><span id="count">312</span> Digimon</h2>
+    <label class="search"><span>Find a Digimon</span><input id="q" type="search" placeholder="Gabumon" autocomplete="off" spellcheck="false"></label>
+  </div>
+  <div class="stages" id="stages" role="group" aria-label="Filter by stage"></div>
+  <div class="chart-body">
+    <div class="grid" id="grid"></div>
+    <aside class="hud card" id="card" aria-live="polite"></aside>
+  </div>
+</section>
+
+<section class="get" id="download">
+  <h2>Start playing</h2>
+  <div class="ways">
+    <div class="hud way">
+      <h3>In your browser</h3>
+      <p>Nothing to install. Make an account when it asks, so your Digimon is saved online.</p>
+      <a class="btn main" href="https://artorikus-vpet.artorikus.workers.dev/">Play in browser</a>
+    </div>
+    <div class="hud way">
+      <h3>On Android</h3>
+      <p>Tells you when your Digimon is hungry or sick. Same account, same Digimon as in the browser.</p>
+      <a class="btn main" href="https://github.com/Artorikus/artorikus-vpet/releases/download/v0.23.8/ArtorikusVPet_v0.23.8.apk">Download APK (39 MB)</a>
+      <ol>
+        <li>Open the downloaded file.</li>
+        <li>If Android asks, allow your browser to install apps.</li>
+        <li>Start the game. It downloads the latest update, then asks you to close and reopen it.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="faq">
+    <details><summary>Is it really free?</summary><p>Yes. No ads and nothing to buy. There is a <a href="https://ko-fi.com/artorikus">Ko-fi page</a> if you want to help with the server costs. It gives no advantage in the game.</p></details>
+    <details><summary>Is there an iPhone app?</summary><p>No. On iPhone, use the browser version.</p></details>
+    <details><summary>What happens if I forget about it?</summary><p>By default your Digimon never dies. If you want the risk, turn off gentle mode in Options.</p></details>
+    <details><summary>Can I play on my phone and my PC?</summary><p>Yes. Log in with the same account on both.</p></details>
+    <details><summary>My phone warns me about the APK.</summary><p>Android shows that warning for every app from outside the Play Store. It needs Android 7 or newer on a 64-bit phone.</p></details>
+    <details><summary>Something is broken. Where do I report it?</summary><p>On <a href="https://discord.gg/Cw5StNweRr">the Discord</a>, in the V-Pet bug reports channel.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Made by Artorikus. <a href="https://discord.gg/Cw5StNweRr">Discord</a> <a href="https://ko-fi.com/artorikus">Ko-fi</a></p>
+  <p class="small">Unofficial, non-profit fan project, not affiliated with or endorsed by Bandai or Toei Animation. Digimon and all related names, characters and images belong to Bandai / Toei Animation. Digimon sprites © Bandai Namco, from the fan collection Digimon Animations &amp; Profiles and Wikimon. Map art: Ninja Adventure by Pixel-boy and AAA (CC0). Fonts: Orbitron, Chakra Petch and Silkscreen (SIL OFL 1.1). Made with Godot Engine.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
