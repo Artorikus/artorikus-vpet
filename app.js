@@ -320,7 +320,7 @@ document.querySelectorAll("video").forEach(v => {
   new IntersectionObserver(e => { e[0].isIntersecting ? v.play().catch(() => { v.controls = true; }) : v.pause(); }, { threshold: .4 }).observe(v);
 });
 
-fetch("data.json?v=2").then(r => r.json()).then(d => {
+fetch("data.json?v=3").then(r => r.json()).then(d => {
   D = d;
   $("#eggs").textContent = d.eggs;
   World.start(); Raise.start(); Chart.start();
